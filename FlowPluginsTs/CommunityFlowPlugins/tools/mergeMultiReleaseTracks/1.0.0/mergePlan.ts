@@ -120,6 +120,29 @@ const pickVideoSource = (inputs: IMergeInput[], option: IMergeOptions['videoSour
   return best;
 };
 
+/** Tell the user how to give an untagged input languages; mkvpropedit only works on Matroska files. */
+const untaggedFixHint = (input: IMergeInput): string => {
+  const counters: Record<string, number> = {};
+  const untagged: { track: IMergeTrack, ordinal: number }[] = [];
+  input.tracks.forEach((t) => {
+    counters[t.type] = (counters[t.type] || 0) + 1;
+    if (t.type !== 'video' && trackLang(t) === 'und') {
+      untagged.push({ track: t, ordinal: counters[t.type] });
+    }
+  });
+  const list = untagged.map((u) => `${u.track.type} #${u.ordinal}`).join(', ');
+  const first = untagged[0];
+  const letter = first.track.type === 'audio' ? 'a' : 's';
+  if (/\.mkv$/i.test(input.path)) {
+    return `Untagged: ${list}. Set each language, e.g. mkvpropedit "${input.path}" `
+      + `--edit track:${letter}${first.ordinal} --set language=eng, then requeue.`;
+  }
+  const mkv = `${input.path.replace(/\.[^./]*$/, '')}.mkv`;
+  return `Untagged: ${list}. mkvpropedit only edits MKV files, so remux it with the languages set, e.g. `
+    + `mkvmerge -o "${mkv}" --language ${first.track.id}:eng "${input.path}" `
+    + 'then replace the original in the set folder with the MKV and requeue.';
+};
+
 const byType = (input: IMergeInput, type: MergeTrackType, key: string): IMergeTrack[] => (
   input.tracks.filter((t) => t.type === type && trackLang(t) === key)
 );
@@ -230,8 +253,8 @@ export const buildMergePlan = (inputs: IMergeInput[], options: IMergeOptions): I
     }
     if (droppedUnd.indexOf(i) !== -1) {
       throw new Error(
-        `Input ${i + 1} (${baseName(input.path)}) contributes nothing and has tracks with no language tag. `
-        + 'Tag its languages (mkvpropedit --edit track:a1 --set language=xxx) and requeue.',
+        `Input ${i + 1} (${baseName(input.path)}) contributes nothing and has tracks with no language tag. ${
+          untaggedFixHint(input)}`,
       );
     }
     log.push(`Input ${i + 1} (${baseName(input.path)}) adds no tracks: every language is covered earlier`);

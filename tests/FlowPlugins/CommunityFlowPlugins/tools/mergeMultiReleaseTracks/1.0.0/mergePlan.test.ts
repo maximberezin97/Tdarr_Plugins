@@ -118,6 +118,39 @@ describe('buildMergePlan', () => {
     expect(() => buildMergePlan([one, two], defaults)).toThrow(/Input 2 \(B_untagged\.mkv\).*no language tag/);
   });
 
+  it('tells the user how to tag an untagged MKV with mkvpropedit, naming the first untagged track', () => {
+    const one = file('A', [v(0), a(1, 'eng')]);
+    const two = file('B_untagged', [v(0, 480), a(1, 'eng'), a(2, null), s(3, 'und')]);
+    // a(1,'eng') is a duplicate of input 1; a(2) and s(3) are the untagged tracks, a#2 and subtitles #1.
+    expect(() => buildMergePlan([one, two], defaults)).toThrow(
+      new RegExp(
+        'Untagged: audio #2, subtitles #1\\. Set each language, e\\.g\\. '
+        + 'mkvpropedit "/media/set/B_untagged\\.mkv" --edit track:a2 --set language=eng',
+      ),
+    );
+  });
+
+  it('tells the user to remux a non-MKV input, since mkvpropedit only edits MKV', () => {
+    const one = file('A', [v(0), a(1, 'eng')]);
+    const two: IMergeInput = {
+      path: '/m/set/2 - French (1080p).avi',
+      tracks: [v(0, 480), a(1, null)],
+      attachments: [],
+    };
+    let message = '';
+    try {
+      buildMergePlan([one, two], defaults);
+    } catch (err) {
+      message = (err as Error).message;
+    }
+    expect(message).toContain('Untagged: audio #1.');
+    expect(message).toContain('mkvpropedit only edits MKV files');
+    expect(message).toContain(
+      'mkvmerge -o "/m/set/2 - French (1080p).mkv" --language 1:eng "/m/set/2 - French (1080p).avi"',
+    );
+    expect(message).not.toContain('--edit');
+  });
+
   it('does not throw for an untagged input that still contributes a tagged track', () => {
     const one = file('A', [v(0), a(1, 'eng')]);
     const two = file('B', [v(0, 480), a(1, null), a(2, 'fre')]);

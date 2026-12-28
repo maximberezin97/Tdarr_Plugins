@@ -59,6 +59,28 @@ var pickVideoSource = function (inputs, option) {
     }
     return best;
 };
+/** Tell the user how to give an untagged input languages; mkvpropedit only works on Matroska files. */
+var untaggedFixHint = function (input) {
+    var counters = {};
+    var untagged = [];
+    input.tracks.forEach(function (t) {
+        counters[t.type] = (counters[t.type] || 0) + 1;
+        if (t.type !== 'video' && trackLang(t) === 'und') {
+            untagged.push({ track: t, ordinal: counters[t.type] });
+        }
+    });
+    var list = untagged.map(function (u) { return "".concat(u.track.type, " #").concat(u.ordinal); }).join(', ');
+    var first = untagged[0];
+    var letter = first.track.type === 'audio' ? 'a' : 's';
+    if (/\.mkv$/i.test(input.path)) {
+        return "Untagged: ".concat(list, ". Set each language, e.g. mkvpropedit \"").concat(input.path, "\" ")
+            + "--edit track:".concat(letter).concat(first.ordinal, " --set language=eng, then requeue.");
+    }
+    var mkv = "".concat(input.path.replace(/\.[^./]*$/, ''), ".mkv");
+    return "Untagged: ".concat(list, ". mkvpropedit only edits MKV files, so remux it with the languages set, e.g. ")
+        + "mkvmerge -o \"".concat(mkv, "\" --language ").concat(first.track.id, ":eng \"").concat(input.path, "\" ")
+        + 'then replace the original in the set folder with the MKV and requeue.';
+};
 var byType = function (input, type, key) { return (input.tracks.filter(function (t) { return t.type === type && trackLang(t) === key; })); };
 /** Index of the first input satisfying the predicate, or -1. */
 var firstInput = function (inputs, pred) {
@@ -156,8 +178,7 @@ var buildMergePlan = function (inputs, options) {
             return;
         }
         if (droppedUnd.indexOf(i) !== -1) {
-            throw new Error("Input ".concat(i + 1, " (").concat(baseName(input.path), ") contributes nothing and has tracks with no language tag. ")
-                + 'Tag its languages (mkvpropedit --edit track:a1 --set language=xxx) and requeue.');
+            throw new Error("Input ".concat(i + 1, " (").concat(baseName(input.path), ") contributes nothing and has tracks with no language tag. ").concat(untaggedFixHint(input)));
         }
         log.push("Input ".concat(i + 1, " (").concat(baseName(input.path), ") adds no tracks: every language is covered earlier"));
     });
