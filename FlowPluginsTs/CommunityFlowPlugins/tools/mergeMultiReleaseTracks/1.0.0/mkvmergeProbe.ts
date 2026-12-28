@@ -73,6 +73,7 @@ export const parseMkvmergeJson = (
         language: str(p.language),
         languageIetf: str(p.language_ietf),
         forced: p.forced_track === true,
+        defaultTrack: p.default_track === true,
         name: str(p.track_name) || undefined,
         ...(t.type === 'video' ? parseDimensions(p.pixel_dimensions) : {}),
       };

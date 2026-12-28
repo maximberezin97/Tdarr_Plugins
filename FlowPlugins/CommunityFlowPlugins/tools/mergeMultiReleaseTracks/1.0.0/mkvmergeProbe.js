@@ -96,7 +96,7 @@ var parseMkvmergeJson = function (raw, path) {
         .filter(function (t) { return t.type === 'video' || t.type === 'audio' || t.type === 'subtitles'; })
         .map(function (t) {
         var p = t.properties || {};
-        return __assign({ id: t.id, type: t.type, codec: String(t.codec || ''), language: str(p.language), languageIetf: str(p.language_ietf), forced: p.forced_track === true, name: str(p.track_name) || undefined }, (t.type === 'video' ? parseDimensions(p.pixel_dimensions) : {}));
+        return __assign({ id: t.id, type: t.type, codec: String(t.codec || ''), language: str(p.language), languageIetf: str(p.language_ietf), forced: p.forced_track === true, defaultTrack: p.default_track === true, name: str(p.track_name) || undefined }, (t.type === 'video' ? parseDimensions(p.pixel_dimensions) : {}));
     });
     var attachments = (data.attachments || []).map(function (a) { return ({
         id: a.id,
