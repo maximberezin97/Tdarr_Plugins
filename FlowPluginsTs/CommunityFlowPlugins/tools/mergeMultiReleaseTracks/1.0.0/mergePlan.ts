@@ -10,6 +10,8 @@ export interface IMergeTrack {
   language?: string | null,
   languageIetf?: string | null,
   forced: boolean,
+  /** Default-track flag as read from the file; not used for selection (the plan sets its own). */
+  defaultTrack?: boolean,
   name?: string,
   width?: number,
   height?: number,
