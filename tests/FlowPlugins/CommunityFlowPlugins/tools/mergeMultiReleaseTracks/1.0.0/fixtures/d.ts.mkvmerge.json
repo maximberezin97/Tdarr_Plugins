@@ -1,0 +1,52 @@
+{
+  "attachments": [],
+  "chapters": [],
+  "container": {
+    "properties": {
+      "container_type": 22,
+      "is_providing_timestamps": true,
+      "programs": [
+        {
+          "program_number": 1,
+          "service_name": "Service01",
+          "service_provider": "FFmpeg"
+        }
+      ]
+    },
+    "recognized": true,
+    "supported": true,
+    "type": "MPEG transport stream"
+  },
+  "errors": [],
+  "file_name": "d.ts",
+  "global_tags": [],
+  "identification_format_version": 20,
+  "track_tags": [],
+  "tracks": [
+    {
+      "codec": "AVC/H.264/MPEG-4p10",
+      "id": 0,
+      "properties": {
+        "number": 256,
+        "pixel_dimensions": "320x180",
+        "program_number": 1,
+        "stream_id": 256
+      },
+      "type": "video"
+    },
+    {
+      "codec": "AAC",
+      "id": 1,
+      "properties": {
+        "audio_channels": 1,
+        "audio_sampling_frequency": 44100,
+        "language": "spa",
+        "number": 257,
+        "program_number": 1,
+        "stream_id": 257
+      },
+      "type": "audio"
+    }
+  ],
+  "warnings": []
+}

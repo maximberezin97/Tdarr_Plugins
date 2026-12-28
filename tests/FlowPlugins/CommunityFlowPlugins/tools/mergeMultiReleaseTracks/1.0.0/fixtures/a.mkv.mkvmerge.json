@@ -1,0 +1,179 @@
+{
+  "attachments": [
+    {
+      "content_type": "font/ttf",
+      "description": "",
+      "file_name": "Test.ttf",
+      "id": 1,
+      "properties": {
+        "uid": 10930625773720567947
+      },
+      "size": 2000
+    }
+  ],
+  "chapters": [],
+  "container": {
+    "properties": {
+      "container_type": 17,
+      "duration": 5023000000,
+      "is_providing_timestamps": true,
+      "muxing_application": "Lavf62.12.102",
+      "segment_uid": "c7d78150a9dfd43d803d561d3af76132",
+      "timestamp_scale": 1000000,
+      "title": "Ex Title",
+      "writing_application": "Lavf62.12.102"
+    },
+    "recognized": true,
+    "supported": true,
+    "type": "Matroska"
+  },
+  "errors": [],
+  "file_name": "a.mkv",
+  "global_tags": [
+    {
+      "num_entries": 1
+    }
+  ],
+  "identification_format_version": 20,
+  "track_tags": [
+    {
+      "num_entries": 2,
+      "track_id": 0
+    },
+    {
+      "num_entries": 2,
+      "track_id": 1
+    },
+    {
+      "num_entries": 2,
+      "track_id": 2
+    },
+    {
+      "num_entries": 2,
+      "track_id": 3
+    },
+    {
+      "num_entries": 2,
+      "track_id": 4
+    }
+  ],
+  "tracks": [
+    {
+      "codec": "AVC/H.264/MPEG-4p10",
+      "id": 0,
+      "properties": {
+        "codec_id": "V_MPEG4/ISO/AVC",
+        "codec_private_data": "01f4000cffe1001967f4000c919b282833f1b808800000030080000019078a14cb01000668ebe3c44844fff8f800",
+        "codec_private_length": 46,
+        "color_range": 1,
+        "default_duration": 40000000,
+        "default_track": false,
+        "display_dimensions": "320x180",
+        "display_unit": 0,
+        "enabled_track": true,
+        "forced_track": false,
+        "language": "und",
+        "minimum_timestamp": 0,
+        "num_index_entries": 1,
+        "number": 1,
+        "packetizer": "mpeg4_p10_video",
+        "pixel_dimensions": "320x180",
+        "tag_duration": "00:00:05.000000000",
+        "tag_encoder": "Lavc62.28.102 libx264",
+        "uid": 3457251254447511095
+      },
+      "type": "video"
+    },
+    {
+      "codec": "AAC",
+      "id": 1,
+      "properties": {
+        "audio_bits_per_sample": 32,
+        "audio_channels": 1,
+        "audio_sampling_frequency": 44100,
+        "codec_delay": 23219955,
+        "codec_id": "A_AAC",
+        "codec_private_data": "120856e500",
+        "codec_private_length": 5,
+        "default_track": false,
+        "enabled_track": true,
+        "forced_track": false,
+        "language": "eng",
+        "minimum_timestamp": 0,
+        "num_index_entries": 0,
+        "number": 2,
+        "tag_duration": "00:00:05.023000000",
+        "tag_encoder": "Lavc62.28.102 aac",
+        "uid": 8448244265605637168
+      },
+      "type": "audio"
+    },
+    {
+      "codec": "AAC",
+      "id": 2,
+      "properties": {
+        "audio_bits_per_sample": 32,
+        "audio_channels": 1,
+        "audio_sampling_frequency": 44100,
+        "codec_delay": 23219955,
+        "codec_id": "A_AAC",
+        "codec_private_data": "120856e500",
+        "codec_private_length": 5,
+        "default_track": false,
+        "enabled_track": true,
+        "forced_track": false,
+        "language": "fre",
+        "minimum_timestamp": 0,
+        "num_index_entries": 0,
+        "number": 3,
+        "tag_duration": "00:00:05.023000000",
+        "tag_encoder": "Lavc62.28.102 aac",
+        "uid": 14853368827121666099
+      },
+      "type": "audio"
+    },
+    {
+      "codec": "SubRip/SRT",
+      "id": 3,
+      "properties": {
+        "codec_id": "S_TEXT/UTF8",
+        "codec_private_length": 0,
+        "default_track": false,
+        "enabled_track": true,
+        "encoding": "UTF-8",
+        "forced_track": false,
+        "language": "eng",
+        "minimum_timestamp": 0,
+        "num_index_entries": 1,
+        "number": 4,
+        "tag_duration": "00:00:01.000000000",
+        "tag_encoder": "Lavc62.28.102 srt",
+        "text_subtitles": true,
+        "uid": 12982717323715447211
+      },
+      "type": "subtitles"
+    },
+    {
+      "codec": "SubRip/SRT",
+      "id": 4,
+      "properties": {
+        "codec_id": "S_TEXT/UTF8",
+        "codec_private_length": 0,
+        "default_track": true,
+        "enabled_track": true,
+        "encoding": "UTF-8",
+        "forced_track": true,
+        "language": "fre",
+        "minimum_timestamp": 0,
+        "num_index_entries": 1,
+        "number": 5,
+        "tag_duration": "00:00:01.000000000",
+        "tag_encoder": "Lavc62.28.102 srt",
+        "text_subtitles": true,
+        "uid": 1449744802392077274
+      },
+      "type": "subtitles"
+    }
+  ],
+  "warnings": []
+}
