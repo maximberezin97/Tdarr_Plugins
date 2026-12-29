@@ -3,6 +3,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.verifyMergedOutput = void 0;
 var languages_1 = require("./languages");
 /**
+ * Subtitle cues may end after the video does (a closing card shown for several seconds), and mkvmerge counts the
+ * last cue's end in the container duration of its output, while the source files' durations did not. So the merged
+ * file may be this much longer than the video source on top of the tolerance; being shorter is never excused.
+ */
+var SUBTITLE_TAIL_SECONDS = 10;
+/**
  * Check the muxed file against the plan. mkvmerge silently ignores a --track-order id that does not
  * exist and still exits 0, so the exact ordered track list has to be compared, not just the counts.
  * Languages are normalised on both sides (mkvmerge reports `eng`, the plan holds `en`). Codecs are
@@ -35,9 +41,11 @@ var verifyMergedOutput = function (plan, output, videoSourceDurationSec, duratio
             problems.push("track ".concat(i, ": expected default=").concat(flags[i], ", found default=").concat(t.defaultTrack));
         }
     });
-    if (Math.abs(output.durationSec - videoSourceDurationSec) > durationToleranceSec) {
+    var excess = output.durationSec - videoSourceDurationSec;
+    if (excess < -durationToleranceSec || excess > durationToleranceSec + SUBTITLE_TAIL_SECONDS) {
         problems.push("duration ".concat(output.durationSec.toFixed(1), "s differs from the video source's ")
-            + "".concat(videoSourceDurationSec.toFixed(1), "s by more than ").concat(durationToleranceSec, "s"));
+            + "".concat(videoSourceDurationSec.toFixed(1), "s by ").concat(excess.toFixed(1), "s (allowed: -").concat(durationToleranceSec, "s to ")
+            + "+".concat(durationToleranceSec + SUBTITLE_TAIL_SECONDS, "s)"));
     }
     if (problems.length > 0) {
         throw new Error("The merged file does not match the plan: ".concat(problems.join('; ')));
