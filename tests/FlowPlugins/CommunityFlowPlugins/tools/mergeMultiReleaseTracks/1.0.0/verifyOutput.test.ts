@@ -64,9 +64,16 @@ describe('verifyMergedOutput', () => {
     expect(() => verifyMergedOutput(plan, out(t), 100, 3)).toThrow(/track 3: expected default=false, found default=true/);
   });
 
-  it('detects a duration outside the tolerance and reports every problem at once', () => {
-    expect(() => verifyMergedOutput(plan, out(good(), 106), 100, 3)).toThrow(/duration 106\.0s differs/);
-    expect(() => verifyMergedOutput(plan, out(good(), 102.9), 100, 3)).not.toThrow();
+  it('lets the output run past the video by the subtitle tail but never fall short', () => {
+    // a closing subtitle cue ends 4.3 s after the video: seen on a real episode, container duration 2701.2 vs 2696.9
+    expect(() => verifyMergedOutput(plan, out(good(), 104.3), 100, 3)).not.toThrow();
+    expect(() => verifyMergedOutput(plan, out(good(), 113), 100, 3)).not.toThrow();
+    expect(() => verifyMergedOutput(plan, out(good(), 97), 100, 3)).not.toThrow();
+    expect(() => verifyMergedOutput(plan, out(good(), 113.1), 100, 3)).toThrow(/duration 113\.1s differs .* by 13\.1s/);
+    expect(() => verifyMergedOutput(plan, out(good(), 96.9), 100, 3)).toThrow(/duration 96\.9s differs .* by -3\.1s/);
+  });
+
+  it('reports every problem at once', () => {
     const t = good();
     t[3] = { ...t[3], defaultTrack: true };
     expect(() => verifyMergedOutput(plan, out(t, 200), 100, 3)).toThrow(/default=false.*duration 200/);
