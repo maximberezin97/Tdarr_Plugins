@@ -7,6 +7,45 @@
 Visit the docs for more info:
 https://docs.tdarr.io/docs/plugins/basics
 
+### Merge Multi-Release Tracks (added in this fork)
+
+A Flow plugin (`FlowPluginsTs/CommunityFlowPlugins/tools/mergeMultiReleaseTracks`) that merges several releases of the
+same title, for example a language version each, into one MKV: one video track plus the audio and subtitles of every
+release, de-duplicated by language. Nothing is re-encoded and the input files are never modified.
+
+**Set layout.** One folder per merge set, directly under the library root. Every video file directly inside it (extensions
+from the *Video Extensions* input; dotfiles and `.partial` files are ignored) is a release. Releases are ordered by file
+name, naturally sorted, so prefix them `1_`, `2_`, ... to choose the priority. A folder of fewer than two files is not
+a set yet. Assemble a set in a folder outside the library and move it in in one step, so all its files appear at once
+(on the same filesystem that is a rename).
+
+**What is kept.**
+- Video, chapters, tags and the title come from the first release (or the highest resolution one: *Video Source*); cover art is ignored.
+- For each language, the audio and the subtitles are taken together from the first release that has both (a forced-only
+  subtitle does not count), so tracks that came from one file stay in step. Otherwise each comes from the first release that has it.
+  Every track of that language in the chosen release is kept; later releases' tracks in that language are dropped.
+- Tracks with no language tag are kept only from the video source; an input that adds nothing because its tracks are untagged
+  fails the job and says how to tag it (`mkvpropedit` for MKV, a remux with `mkvmerge --language` for other containers).
+- Order: release order, then within the release; *Language Priority* (e.g. `eng,fre,spa`) sorts audio and subtitles
+  by language first. Only the video and the first audio track are flagged default. Fonts are kept only from releases that
+  contribute an ASS/SSA subtitle.
+
+**Output.** `<Output Directory>/<set folder name>.mkv`, written as a `.partial` file next to it and renamed when it passes
+a check against the plan (track order, languages, codecs, default flags, duration), plus `<name>.merge.json`, a record of the
+inputs used. Run it again on an unchanged set and nothing happens (output 3); a changed set is refused unless *Overwrite Existing*
+is on. Releases whose duration differs from the video source's by more than *Max Duration Difference* fail the job (a different cut or
+a PAL speed-up would put the audio out of sync).
+
+**Flow and library.** Input File, then this plugin. Outputs: 1 merged, 2 the set is not ready (fewer than two files) or another job
+is merging it, 3 already merged. Every file of a set gets its own job and any of them may do the merge; the first to take the lock does
+it. Each waits until the set folder has not changed for *Stable For* seconds first. Set the library's container filter to the same
+extensions as *Video Extensions* and keep health checks off. A failed set stays in Tdarr's error list: fix the cause, remove
+the failed files' records and requeue (or rescan). A lock left by a killed job is reclaimed after ten minutes.
+
+**Installing.** It needs `mkvmerge` and `ffprobe` on the node (the official Tdarr images have both). Copy the compiled files from
+`FlowPlugins/CommunityFlowPlugins/tools/mergeMultiReleaseTracks/1.0.0/` into the server's
+`.../Plugins/FlowPlugins/LocalFlowPlugins/tools/mergeMultiReleaseTracks/1.0.0/` and push them to the nodes with `tdarr-cli plugin sync`.
+
 ### Development
 
 #### 1. Install NodeJS v22 via nvm
